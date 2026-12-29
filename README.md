@@ -37,6 +37,7 @@ az deployment group create -g "<rg-name>" -f ./templates/rg-cleaner-logic-app-ua
     uami="<UAMI Name>" \ # Required
     uami_client_id="<UAMI Client ID>" \ # Required
     image="<rg-cleanup image url>" \ # Required
+    acr_server="<registry>.azurecr.io" \ # Optional, pulls the image with the UAMI (needs AcrPull)
     dryrun="(false|true)" \ # Optional (default: true)
     ttl="<ttl>" \ # Optional
     regex="<regex expression patter>" # Optional
