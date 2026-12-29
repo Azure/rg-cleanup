@@ -1,6 +1,8 @@
 param uami string
 param uami_client_id string
 param image string
+@description('ACR login server (e.g. myregistry.azurecr.io) to pull the image from using the UAMI. The UAMI needs AcrPull on that registry. Leave empty to pull anonymously.')
+param acr_server string = ''
 param logic_app_name string = 'rg-cleaner'
 param container_group string = 'rg-cleaner-cg'
 param container_name string = 'rg-cleaner-cn'
@@ -44,6 +46,12 @@ var uami_external_id = '${rg_external_id}/providers/Microsoft.ManagedIdentity/us
 var rg_id = '/subscriptions/${encoded_sub}/resourceGroups/${encoded_rg}'
 var cg_id = '${rg_id}/providers/Microsoft.ContainerInstance/containerGroups/${encoded_cg}'
 var cn_id = '${cg_id}/containers/${encoded_cn}'
+var image_registry_credentials = empty(acr_server) ? [] : [
+  {
+    server: acr_server
+    identity: uami_external_id
+  }
+]
 var aci_api_id = '/subscriptions/${csubscription}/providers/Microsoft.Web/locations/${location}/managedApis/aci'
 
 resource logic_app 'Microsoft.Logic/workflows@2019-05-01' = {
@@ -122,6 +130,7 @@ resource logic_app 'Microsoft.Logic/workflows@2019-05-01' = {
                     }
                   }
                 ]
+                imageRegistryCredentials: image_registry_credentials
                 osType: 'Linux'
                 restartPolicy: 'Never'
                 sku: 'Standard'
@@ -135,7 +144,7 @@ resource logic_app 'Microsoft.Logic/workflows@2019-05-01' = {
             method: 'put'
             path: cg_id
             queries: {
-              'x-ms-api-version': '2019-12-01'
+              'x-ms-api-version': '2023-05-01'
             }
           }
         }
